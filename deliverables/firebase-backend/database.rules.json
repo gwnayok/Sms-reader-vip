@@ -1,0 +1,42 @@
+{
+  "rules": {
+    "smsReader": {
+      "adminUsers": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "trustedDevices": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "appSettings": {
+        ".read": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true"
+      },
+      "receivedTransactions": {
+        "$id": {
+          ".read": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true",
+          ".write": "auth != null && !data.exists() && (root.child('smsReader/adminUsers').child(auth.uid).val() === true || root.child('smsReader/trustedDevices').child(auth.uid).child('trusted').val() === true) && newData.child('walletInstruction').val() === 'NONE'"
+        }
+      },
+      "verificationDecisions": {
+        "$id": {
+          ".read": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true",
+          ".write": "auth != null && !data.exists() && root.child('smsReader/adminUsers').child(auth.uid).val() === true && newData.child('walletInstruction').val() === 'NONE'"
+        }
+      },
+      "processedTransactions": {
+        ".read": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true",
+        ".write": false
+      },
+      "paymentVerificationLogs": {
+        ".read": "auth != null && root.child('smsReader/adminUsers').child(auth.uid).val() === true",
+        ".write": false
+      }
+    }
+  }
+}

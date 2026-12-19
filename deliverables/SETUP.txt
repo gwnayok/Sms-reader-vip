@@ -1,0 +1,42 @@
+Smart SMS Reader — setup
+
+What was not in the workspace
+- No Firebase project, google-services.json, or service account.
+- No tournament website source, so no wallet path was copied.
+Do not deploy database.rules.json over your whole database. Merge only the smsReader node into your existing rules.
+
+Console
+1. Create the operator account.
+2. On Firebase, paste the Realtime Database URL, project id, web API key, and app id.
+3. Test connection. A permission-denied response means the database exists and is locked. That is the safe result.
+4. Paste a short-lived Firebase Auth ID token only when you want this console to push evidence.
+5. Type the payment-request path that already exists on the website before any approval intent.
+
+Android Studio
+1. Open deliverables/android-sms-reader.
+2. Let Android Studio create the Gradle wrapper if it is missing. This folder does not vendor a wrapper jar.
+3. Do not add a service account. On first launch, type the same web config.
+4. Create a Firebase Auth email user and set smsReader/adminUsers/{uid} = true with the Admin SDK or console. Clients cannot write that node.
+5. Set smsReader/trustedDevices/{uid}/trusted = true the same way.
+6. Allow SMS only when the screen asks. Turn monitoring on after that.
+7. Build APK: Build > Build Bundle(s) / APK(s) > Build APK(s). Sign release builds with your own key.
+
+Cloud Function
+1. cd deliverables/firebase-backend/functions && npm install
+2. Deploy functions/index.js from this folder with the Firebase CLI, against your existing project.
+3. Leave smsReader/appSettings.walletUpdateMode unset. The function then records a log and does not change a balance.
+4. Only after you have read your live wallet node, set:
+   existingPaymentRequestsPath
+   existingWalletPath
+   existingBalanceField
+   walletUpdateMode = INCREMENT_EXISTING_FIELD
+   The function still refuses if the node or the numeric field is missing. It will not create a wallet.
+
+Idempotency
+processedTransactions/{provider}_{trxId} is the lock. A second event for the same id does not credit again.
+
+Device ingest for the web console
+POST /api/device/ingest
+Authorization: Bearer <device key shown once in the console>
+{"sender":"bKash","body":"...","receivedAt":"2026-12-19T17:10:00.000Z"}
+Untrusted keys are rejected and the body is not stored.
