@@ -40,6 +40,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             LocalStore(context).log("Device restarted. Manifest SMS receiver stays registered unless the app was force-stopped.")
+            EvidenceUploader.flush(context)
         }
     }
 }
