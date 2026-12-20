@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.smartsms.reader.data.LocalStore
@@ -82,17 +83,25 @@ private fun Home(activity: MainActivity) {
             OutlinedTextField(email, { email = it }, label = { Text("Admin email") })
             OutlinedTextField(password, { password = it }, label = { Text("Admin password") })
             Button(onClick = {
+                if (FirebaseApp.getApps(activity).isEmpty()) {
+                    status = "Save configuration, then restart the app before connecting to Firebase."
+                    return@Button
+                }
                 FirebaseAuth.getInstance().signInWithEmailAndPassword(email.trim(), password).addOnCompleteListener { task ->
                     status = if (task.isSuccessful) "Signed in. Checking admin access." else task.exception?.message ?: "Sign-in failed"
                     val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return@addOnCompleteListener
                     FirebaseDatabase.getInstance().reference.child("smsReader").child("adminUsers").child(uid).get()
                         .addOnSuccessListener { snap ->
-                            status = if (snap.value == true) "Admin access confirmed." else "Signed in, but this user is not in smsReader/adminUsers."
+                            status = if (snap.getValue(Boolean::class.java) == true) "Admin access confirmed." else "Signed in, but this user is not in smsReader/adminUsers."
                         }
                         .addOnFailureListener { status = "Permission denied. Rules did not allow this read." }
                 }
             }) { Text("Connect Firebase") }
             Button(onClick = {
+                if (FirebaseApp.getApps(activity).isEmpty()) {
+                    status = "Save configuration, then restart the app before testing Firebase."
+                    return@Button
+                }
                 val user = FirebaseAuth.getInstance().currentUser
                 if (user == null) { status = "Sign in before testing."; return@Button }
                 FirebaseDatabase.getInstance().reference.child("smsReader").child("appSettings").get()
@@ -100,7 +109,7 @@ private fun Home(activity: MainActivity) {
                     .addOnFailureListener { status = it.message ?: "Connection test failed" }
             }) { Text("Test connection") }
             Button(onClick = {
-                FirebaseAuth.getInstance().signOut()
+                if (FirebaseApp.getApps(activity).isNotEmpty()) FirebaseAuth.getInstance().signOut()
                 status = "Disconnected on this phone. The local config remains until you clear it."
             }) { Text("Disconnect") }
             Text(status)

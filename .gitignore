@@ -8,3 +8,7 @@ artifacts/
 *.log
 .node_modules.lock
 .DS_Store
+deliverables/android-sms-reader/.gradle/
+deliverables/android-sms-reader/local.properties
+deliverables/android-sms-reader/build/
+deliverables/android-sms-reader/app/build/
